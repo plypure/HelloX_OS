@@ -296,6 +296,44 @@ def smp_static_check():
                            "; ".join(findings[:5]))
 
 
+def network_bounds_check():
+    """Verify DHCP option loops bounds-check before indexing option arrays.
+
+    VirtualBox NAT returns two DNS servers in its DHCP ACK.  The original
+    lwIP loop evaluated dhcp_option_given(8 + n) before checking
+    n < DNS_MAX_SERVERS, reading past dhcp_rx_options_given[] and spinning
+    in dhcp_handle_ack forever instead of accepting the lease.
+    """
+    print("[static] Checking DHCP option array bounds invariants...")
+    findings = []
+    dhcp = (KERNEL / "network/core/dhcp.c").read_text(errors="ignore")
+    loops = [ln for ln in dhcp.splitlines()
+             if "while" in ln and "DHCP_OPTION_IDX_DNS_SERVER + n" in ln]
+    if len(loops) != 1:
+        findings.append(
+            f"expected one DHCP DNS server loop, found {len(loops)}")
+    else:
+        cond = loops[0]
+        bpos = cond.find("n < DNS_MAX_SERVERS")
+        gpos = cond.find("dhcp_option_given")
+        if bpos < 0:
+            findings.append("DHCP DNS server loop missing DNS_MAX_SERVERS bound")
+        elif gpos < 0:
+            findings.append("DHCP DNS server loop missing option-given test")
+        elif bpos > gpos:
+            findings.append(
+                "DHCP DNS server loop indexes options before bounds check")
+
+    out_lines = ["Network bounds checks: " +
+                 ("PASS" if not findings else "FAIL")]
+    out_lines.extend(f"  FAIL: {f}" for f in findings)
+    (OUT / "network_bounds.txt").write_text("\n".join(out_lines) + "\n")
+    print("\n".join(out_lines))
+    if findings:
+        raise RuntimeError("Network bounds invariants failed: " +
+                           "; ".join(findings))
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -304,6 +342,7 @@ def main():
     nfuncs, unbounded, large = stack_usage_check()
     inventory_check()
     smp_static_check()
+    network_bounds_check()
     print(f"[static] SUMMARY: analyzer_warnings={analyzer_warnings}, "
           f"stack_functions={nfuncs}, dynamic_unbounded={unbounded}, "
           f"frames_ge_4k={large}")
