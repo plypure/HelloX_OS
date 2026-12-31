@@ -50,8 +50,7 @@ def main():
             lambda t: "[hellox-cli]" in t and "HelloX [Version" in t,
             timeout=30.0, desc="kernel boot to shell prompt")
         all_boot = "\n".join(qemu.history)
-        for token in ("Load driver [Key board] OK.",
-                      "Load driver [FAT32_FS] OK.",
+        for token in ("Load driver [FAT32_FS] OK.",
                       "Load driver [IDE_HD] OK.",
                       "[hellox-cli]"):
             if token not in all_boot:

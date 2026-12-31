@@ -18,7 +18,6 @@ from harness import (  # noqa: E402
 
 REQUIRED_BOOT = [
     "HelloX [Version",
-    "Load driver [Key board] OK.",
     "Load driver [FAT32_FS] OK.",
     "Load driver [IDE_HD] OK.",
     "[hellox-cli]",

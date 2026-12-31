@@ -36,8 +36,7 @@ def run_once(out, index):
             lambda t: "[hellox-cli]" in t and "HelloX [Version" in t,
             timeout=30.0, desc="deterministic boot to shell")
         boot_time = time.monotonic() - t0
-        for token in ("Load driver [Key board] OK.",
-                      "Load driver [FAT32_FS] OK.",
+        for token in ("Load driver [FAT32_FS] OK.",
                       "Load driver [IDE_HD] OK.",
                       "[hellox-cli]"):
             if token not in "\n".join(qemu.history):

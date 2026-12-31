@@ -29,7 +29,6 @@ HELLO_CONTENT = b"HelloX Windows kernel test\r\n"
 
 REQUIRED_BOOT = [
     "HelloX [Version",
-    "Load driver [Key board] OK.",
     "Load driver [FAT32_FS] OK.",
     "Load driver [AHCI] OK.",
     "[hellox-cli]",

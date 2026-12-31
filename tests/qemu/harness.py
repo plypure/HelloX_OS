@@ -353,6 +353,9 @@ class QemuMachine:
             "-monitor", f"unix:{self.sock_path},server,nowait",
             "-no-reboot",
             "-no-shutdown",
+            # Start paused so the monitor is connected before the guest
+            # begins printing; wait_for() resumes execution after connecting.
+            "-S",
         ]
         if self.data_img is not None:
             args += [
@@ -362,6 +365,7 @@ class QemuMachine:
             ]
         if extra_args:
             args += list(extra_args)
+        self._started = False
         self.log_fp = open(self.log_path, "wb")
         self.proc = subprocess.Popen(args, cwd=ROOT,
                                      stdin=subprocess.DEVNULL,
@@ -473,6 +477,10 @@ class QemuMachine:
                 time.sleep(per_key)
 
     def wait_for(self, predicate, timeout, desc):
+        if not self._started:
+            # Resume the paused guest only after the monitor is ready.
+            self.cmd("cont")
+            self._started = True
         deadline = time.time() + timeout
         last = ""
         while time.time() < deadline:
@@ -486,7 +494,7 @@ class QemuMachine:
                 self.history.append(text)
             if predicate(text):
                 return text
-            time.sleep(0.25)
+            time.sleep(0.05)
         raise HarnessError(
             f"timeout waiting for {desc}\n--- last screen ---\n{last}\n"
             f"--- qemu log ---\n{self.log_tail()}")

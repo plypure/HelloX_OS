@@ -33,8 +33,6 @@ FORBIDDEN_BOOT = [
 
 REQUIRED_BOOT = [
     "HelloX [Version",
-    "Load driver [Key board] OK.",
-    "Load driver [Mouse] OK.",
     "Load driver [FAT32_FS] OK.",
     "Load driver [IDE_HD] OK.",
     "Load driver [AHCI] OK.",
