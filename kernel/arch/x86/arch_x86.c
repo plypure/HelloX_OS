@@ -245,7 +245,7 @@ BOOL __cdecl SetTSSToGDT(int index, uint32_t low_dword, uint32_t high_dword)
 }
 
 /* Helper routine to load TR register. */
-static __load_tr(int tss_index)
+static void __load_tr(int tss_index)
 {
 	int tr_val = tss_index * 8;
 	tr_val += 10 * 8; /* 10 GDT entries above TSS. */
@@ -1111,7 +1111,7 @@ void InitKernelThreadContext(__KERNEL_THREAD_OBJECT* lpKernelThread,
  */
 void InitUserThreadContext(
 	__KERNEL_THREAD_OBJECT* lpKernelThread,
-	__KERNEL_THREAD_WRAPPER lpStartAddr)
+	__KERNEL_THREAD_ROUTINE lpStartAddr)
 {
 	unsigned long* lpStackPtr = NULL;
 	unsigned long dwStackSize = 0;
@@ -1227,7 +1227,7 @@ VOID __GetTsc(__U64* lpResult)
  * Local helper routine to get date and time
  * information from CMOS.
  */
-static
+static void
 #if defined(__MS_VC__)
 __declspec(naked)
 #else

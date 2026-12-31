@@ -55,7 +55,7 @@
 //
 //Pre-declare routines.
 //
-static DWORD CommandParser(LPCSTR);
+static DWORD CommandParser(LPSTR);
 static DWORD help(__CMD_PARA_OBJ*);       //help sub-command's handler.
 static DWORD _exit(__CMD_PARA_OBJ*);      //exit sub-command's handler.
 static DWORD iflist(__CMD_PARA_OBJ*);
@@ -156,7 +156,7 @@ static DWORD QueryCmdName(LPSTR pMatchBuf,INT nBufLen)
 //
 //The following routine processes the input command string.
 //
-static DWORD CommandParser(LPCSTR lpszCmdLine)
+static DWORD CommandParser(LPSTR lpszCmdLine)
 {
 	DWORD                  dwRetVal          = SHELL_CMD_PARSER_INVALID;
 	DWORD                  dwIndex           = 0;

@@ -981,7 +981,7 @@ static void PeriodicTimerHandler()
  * and other NAT related functions are handled in
  * this thread.
  */
-static DWORD NatMainThread(LPVOID* pData)
+static DWORD NatMainThread(LPVOID pData)
 {
 	HANDLE hTimer = NULL;
 	__KERNEL_THREAD_MESSAGE msg;

@@ -775,7 +775,7 @@ void __raw_rw_slock_rlock(__RW_SPIN_LOCK* rw_slock)
 	{
 		old_val = rw_slock->rw_slock;
 		new_val = old_val + 1;
-		if (__compare_and_swap(&rw_slock->rw_slock, new_val, old_val) == old_val)
+		if (__compare_and_swap((volatile uint32_t*)&rw_slock->rw_slock, new_val, old_val) == old_val)
 		{
 			/* Locked. */
 			return;
@@ -798,7 +798,7 @@ void __raw_rw_slock_wlock(__RW_SPIN_LOCK* rw_slock)
 	{
 		old_val = (rw_slock->rw_slock & 0x7FFFFFFF);
 		new_val = (old_val | 0x80000000);
-		if (__compare_and_swap(&rw_slock->rw_slock, new_val, old_val) == old_val)
+		if (__compare_and_swap((volatile uint32_t*)&rw_slock->rw_slock, new_val, old_val) == old_val)
 		{
 			/* Write locked, busying wait for all reader(s) over. */
 			while (rw_slock->rw_slock & 0x7FFFFFFF);

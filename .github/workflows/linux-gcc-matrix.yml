@@ -1,0 +1,76 @@
+name: Linux GCC toolchain matrix
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-gcc-matrix:
+    name: Linux GCC ${{ matrix.tier }} (${{ matrix.cc }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tier: min
+            cc: gcc-9
+            cxx: g++-9
+          - tier: lts
+            cc: gcc-13
+            cxx: g++-13
+          - tier: latest
+            cc: gcc-14
+            cxx: g++-14
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+      PYTHONDONTWRITEBYTECODE: "1"
+      HX_STRICT_CFLAGS: >-
+        -g -O2
+        -Werror=implicit-function-declaration
+        -Werror=implicit-int
+        -Werror=incompatible-pointer-types
+        -Werror=int-conversion
+        -Werror=return-type
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install toolchain and QEMU dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            "${{ matrix.cc }}" "${{ matrix.cxx }}" "${{ matrix.cc }}-multilib" \
+            autoconf automake libtool nasm mtools qemu-system-x86 \
+            python3 binutils
+
+      - name: Check compiler version floor
+        run: |
+          version=$("$CC" -dumpversion)
+          major=${version%%.*}
+          echo "$CC -> $version (major $major)"
+          test "$major" -ge 9
+
+      - name: Configure and strict-build kernel
+        run: |
+          bash amake.sh x86
+          make -C kernel clean
+          make -C kernel -j"$(nproc)" CFLAGS="$HX_STRICT_CFLAGS"
+
+      - name: Build checks and host tests
+        run: ./tests/run_build_tests.sh
+
+      - name: In-kernel selftest (UP + SMP2)
+        run: ./tests/run_selftest.sh
+
+      - name: QEMU integration tests
+        run: ./tests/run_qemu_tests.sh
+
+      - name: Static analysis and stack checks (LTS)
+        if: matrix.tier == 'lts'
+        run: python3 tests/static/run_static_checks.py

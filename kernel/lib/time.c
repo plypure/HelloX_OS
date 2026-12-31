@@ -78,6 +78,7 @@ _gmtotime_t (int yr,/* 0 based */int mo,/* 1 based */int dy,/* 1 based */ int hr
 static time_t  _make_time_t (struct tm *tb, int ultflag)
 {
  	long tmptm1, tmptm2, tmptm3;
+ 	time_t conv_time;
  	struct tm *tbtemp;
  
  	/*
@@ -196,7 +197,8 @@ static time_t  _make_time_t (struct tm *tb, int ultflag)
  		* Convert this second count back into a time block structure.
  		* If localtime returns NULL, return an error.
  		*/
- 		if ( (tbtemp = _localtime(&tmptm1)) == NULL )
+ 		conv_time = (time_t)tmptm1;
+ 		if ( (tbtemp = _localtime(&conv_time)) == NULL )
  			goto err_mktime;
  
  		/*
@@ -208,13 +210,15 @@ static time_t  _make_time_t (struct tm *tb, int ultflag)
  		if ( (tb->tm_isdst > 0) || ((tb->tm_isdst < 0) && (tbtemp->tm_isdst > 0)) ) 
 		{
  				tmptm1 += _dstbias;
- 				tbtemp = _localtime(&tmptm1);    /* reconvert, can't get NULL */
+ 				conv_time = (time_t)tmptm1;
+ 				tbtemp = _localtime(&conv_time);    /* reconvert, can't get NULL */
  		}
  
  	}
  	else 
  	{
- 		if ( (tbtemp = _gmtime(&tmptm1)) == NULL )
+ 		conv_time = (time_t)tmptm1;
+ 		if ( (tbtemp = _gmtime(&conv_time)) == NULL )
  			goto err_mktime;
  	}
  
@@ -336,7 +340,7 @@ struct tm*   	_gmtime (const time_t* timp)
 struct tm*   	_localtime (const time_t* ptime)
 {
 	struct tm *ptm;
-	long ltime;
+	time_t ltime;
 
 	if ( (long)*ptime < 0 )
 	{
@@ -349,13 +353,13 @@ struct tm*   	_localtime (const time_t* ptime)
 
 
 		ltime = (long)*ptime - _timezone;
-		ptm = _gmtime( (time_t *)&ltime );
+		ptm = _gmtime( &ltime );
 
 
 		if ( _daylight ) 
 		{
 			ltime -= _dstbias;
-			ptm = _gmtime( (time_t *)&ltime );
+			ptm = _gmtime( &ltime );
 			ptm->tm_isdst = 1;
 		}
 	}

@@ -333,7 +333,7 @@ static __COMMON_OBJECT* FatDeviceOpen(__COMMON_OBJECT* lpDrv,
 	__COMMON_OBJECT* pFileDevice = NULL;
 	char FileName[MAX_FILE_NAME_LEN];
 	__FAT32_SHORTENTRY  ShortEntry;
-	uint32_t dwDirClus = 0, dwDirOffset = 0;
+	DWORD dwDirClus = 0, dwDirOffset = 0;
 	unsigned long dwFlags, errors = 0;
 	BOOL bResult = FALSE;
 	char FileDevName[MAX_DEV_NAME_LEN];

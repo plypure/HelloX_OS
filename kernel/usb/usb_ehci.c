@@ -1458,7 +1458,7 @@ __TERMINAL:
 * transfers that not it's own,since the pending xfer's owner
 * thread is in blocked status and can not do anything.
 */
-static int _ehciStopXfer(__USB_XFER_DESCRIPTOR* pXferDesc)
+static BOOL _ehciStopXfer(__USB_XFER_DESCRIPTOR* pXferDesc)
 {
 	int pipe = 0;
 	__USB_ASYNC_DESCRIPTOR* pAsyncDesc = NULL;

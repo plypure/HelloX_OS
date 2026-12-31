@@ -7,6 +7,7 @@ references, and kernel include-path casing.
 """
 import os
 import re
+import shlex
 import shutil
 import struct
 import subprocess
@@ -62,7 +63,23 @@ def to_int(s):
     return int(s, 0)
 
 
+def check_toolchain():
+    """Enforce the documented GCC floor (GCC 9+) for the Linux build."""
+    cc = os.environ.get("CC", "gcc")
+    try:
+        out = subprocess.check_output(
+            shlex.split(cc) + ["-dumpversion"], text=True,
+            stderr=subprocess.STDOUT).strip()
+        major = int(out.split(".")[0])
+    except Exception as exc:
+        check(False, f"unable to determine C compiler version for {cc!r}: {exc}")
+        return
+    check(major >= 9,
+          f"C compiler {cc!r} version {out!r} is older than minimum GCC 9")
+
+
 def main():
+    check_toolchain()
     elf = KERNEL / "kernel.elf"
     check(elf.is_file(), f"missing built kernel: {elf}")
     if not elf.is_file():

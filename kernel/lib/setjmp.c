@@ -43,6 +43,7 @@ int __setjmp(jmp_buf env)
 		ret
 	}
 #endif
+	return 0;
 }
 
 //longjmp.

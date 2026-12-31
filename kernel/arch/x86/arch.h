@@ -43,7 +43,7 @@ void InitKernelThreadContext(__KERNEL_THREAD_OBJECT* lpKernelThread,
 /* Initializes the context of a user thread. */
 void InitUserThreadContext(
 	__KERNEL_THREAD_OBJECT* pUserThread,
-	__KERNEL_THREAD_WRAPPER pUserStartAddr);
+	__KERNEL_THREAD_ROUTINE pUserStartAddr);
 
 //Enable VMM mechanism.
 VOID EnableVMM(unsigned long* pdAddr);

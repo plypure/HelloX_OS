@@ -20,6 +20,8 @@
 
 #include "iprte.h"
 
+struct ip_hdr;
+
 /* Message values used by routing manager thread. */
 #define RTMGR_MSG_ADDIPROUTE        (MSG_USER_START + 1)   /* Add ip route. */
 #define RTMGR_MSG_DELIPROUTE        (MSG_USER_START + 2)   /* Del ip route. */

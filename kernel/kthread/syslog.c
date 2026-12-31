@@ -108,7 +108,7 @@ static unsigned long __log_background_thread(LPVOID pData)
 {
 	HANDLE log_file = NULL;
 	HANDLE wait_event = NULL;
-	uint32_t file_sz = 0;
+	DWORD file_sz = 0;
 	char log_file_name[MAX_FILE_NAME_LEN];
 
 	/* Event object must be created. */

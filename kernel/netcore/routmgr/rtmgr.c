@@ -218,7 +218,7 @@ __TERMINAL:
  * avoid dead lock since we use read-write
  * spin lock to protect routing tables.
  */
-static unsigned long __routing_manager_thread(LPVOID* pData)
+static unsigned long __routing_manager_thread(LPVOID pData)
 {
 	__KERNEL_THREAD_MESSAGE msg;
 	__IP_RTE* pRouteEntry = NULL;

@@ -10,6 +10,7 @@ Reports are written under tests/out/static/.
 """
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -78,7 +79,8 @@ def analyzer_check():
         if not src.is_file():
             print(f"[static] skip missing {rel}")
             continue
-        cmd = ["gcc", *COMMON_CFLAGS, "-fanalyzer", "-Wall", "-Wextra",
+        cc = os.environ.get("CC", "gcc")
+        cmd = [*shlex.split(cc), *COMMON_CFLAGS, "-fanalyzer", "-Wall", "-Wextra",
                "-c", rel, "-o", str(tmp_obj)]
         try:
             r = run(cmd, timeout=120)

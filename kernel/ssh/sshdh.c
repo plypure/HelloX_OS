@@ -85,18 +85,18 @@ const ssh_kexes ssh_diffiehellman_group14 =
     group14_list
 };*/
 
-static ssh_kex ssh_diffiehellman_gex_sha256 = 
+static const ssh_kex ssh_diffiehellman_gex_sha256 = 
 {
     "diffie-hellman-group-exchange-sha256", NULL,
     KEXTYPE_DH, NULL, NULL, 0, 0, &ssh_sha256
 };
 
-static ssh_kex ssh_diffiehellman_gex_sha1 = {
+static const ssh_kex ssh_diffiehellman_gex_sha1 = {
     "diffie-hellman-group-exchange-sha1", NULL,
     KEXTYPE_DH, NULL, NULL, 0, 0, &ssh_sha1
 };
 
-static  ssh_kex *const gex_list[] = {
+static const ssh_kex *const gex_list[] = {
     &ssh_diffiehellman_gex_sha256,
     &ssh_diffiehellman_gex_sha1
 };

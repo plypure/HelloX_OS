@@ -1032,7 +1032,7 @@ static DWORD dhcpd_thread_entry(void *parameter)
 	int sock, max_sock;
 	int bytes_read;
 	char *recv_data;
-	uint32_t addr_len;
+	socklen_t addr_len;
 	struct sockaddr_in client_addr;
 	struct dhcp_msg *msg;
 	struct timeval tv;

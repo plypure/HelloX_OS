@@ -423,6 +423,7 @@ __TERMINAL:
 int ReleaseSemaphore(HANDLE hSem, BOOL bNoResched)
 {
 	__SEMAPHORE* pSem = (__SEMAPHORE*)hSem;
+	DWORD prev_count = 0;
 	int count = -1;
 
 	/* Validate the object. */
@@ -435,8 +436,9 @@ int ReleaseSemaphore(HANDLE hSem, BOOL bNoResched)
 		goto __TERMINAL;
 	}
 	/* Just delegates to object's member function. */
-	if (pSem->ReleaseSemaphore((__COMMON_OBJECT*)pSem, &count, bNoResched))
+	if (pSem->ReleaseSemaphore((__COMMON_OBJECT*)pSem, &prev_count, bNoResched))
 	{
+		count = (int)prev_count;
 		goto __TERMINAL;
 	}
 	/* Release operation failed,set return value to -1. */

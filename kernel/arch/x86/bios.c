@@ -352,6 +352,7 @@ BOOL __biosSwitchToGraphic()
 	}
 #endif
 	BIOS_UNLOCK(biosFlags);
+	return TRUE;
 }
 
 //Switch display mode to text.

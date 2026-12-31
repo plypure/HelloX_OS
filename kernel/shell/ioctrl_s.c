@@ -122,7 +122,7 @@ static struct __IOCTRL_COMMAND_MAP{
  *  7. Otherwise,continue the loop.
  */
 
-static DWORD CommandParser(LPCSTR lpszCmdLine)
+static DWORD CommandParser(LPSTR lpszCmdLine)
 {
 	__CMD_PARA_OBJ* lpParamObj = NULL;
 	DWORD dwRetVal = SHELL_CMD_PARSER_INVALID;

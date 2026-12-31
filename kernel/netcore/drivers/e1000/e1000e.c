@@ -801,7 +801,7 @@ static void LinkStatusChange(i825xx_device_t* priv)
 }
 
 /* Interrupt handler of the NIC device. */
-static BOOL i825xx_interrupt_handler(LPVOID *ctx, LPVOID pIntParam)
+static BOOL i825xx_interrupt_handler(LPVOID ctx, LPVOID pIntParam)
 {
 	i825xx_device_t* priv = (i825xx_device_t*)pIntParam;
 	uint32_t icr = 0;

@@ -772,7 +772,7 @@ static BOOL GetSavedConfig(char* session_name,
 	cJSON* cfg_root = NULL;
 	cJSON* session_array = NULL;
 	cJSON* cfg_object = NULL;
-	unsigned int file_sz = 0, load_sz = 0;
+	DWORD file_sz = 0, load_sz = 0;
 	unsigned char* file_buff = NULL;
 	BOOL bResult = FALSE;
 
@@ -969,7 +969,7 @@ static void __ScanInstances()
 }
 
 /* Main thread of PPPoE service. */
-static DWORD pppoeMainThread(LPVOID* arg)
+static DWORD pppoeMainThread(LPVOID arg)
 {
 	__KERNEL_THREAD_MESSAGE msg;
 	__network_timer_object* pTimerObject = NULL;

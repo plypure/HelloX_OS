@@ -492,7 +492,7 @@ unsigned long ipsec_entry(__CMD_PARA_OBJ* lpCmdObj)
 		}
 		if (0 == strcmp(lpCmdObj->Parameter[1], ipsec_subcmd_map[i].subcmd_name))
 		{
-			ipsec_subcmd_map[i].CommandHandler(&lpCmdObj->Parameter[1], argc - 1);
+			ipsec_subcmd_map[i].CommandHandler((const char**)&lpCmdObj->Parameter[1], argc - 1);
 			break;
 		}
 	}

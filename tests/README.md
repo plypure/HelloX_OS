@@ -33,9 +33,34 @@ Optional Windows-built kernel boot test:
 PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/test_windows_kernel_boot.py /path/to/master.dll
 ```
 
+## GCC toolchain policy
+
+- **Minimum supported GCC: 9.** `configure.ac` checks the compiler major version
+  and rejects older GCC; `tests/build/check_build.py` also enforces the floor
+  using the active `CC`.
+- **Language standard: `-std=gnu99`**, pinned in `kernel/kernel.mk` so the
+  kernel does not silently follow changing compiler defaults (for example GCC
+  15's `gnu23` default).  GNU extensions are used for `asm`, `__attribute__`
+  and freestanding kernel idioms.
+- **CI matrix:** `.github/workflows/linux-gcc-matrix.yml` covers:
+  - minimum: GCC 9 (`gcc-9`/`g++-9`)
+  - LTS: GCC 13 (`gcc-13`/`g++-13`, Ubuntu 24.04 LTS toolchain)
+  - latest: GCC 14 (`gcc-14`/`g++-14`)
+- Each matrix row configures with the selected `CC`/`CXX`, strict-builds the
+  kernel with GCC 14 error-class diagnostics enforced
+  (`-Werror=implicit-function-declaration`, `-Werror=implicit-int`,
+  `-Werror=incompatible-pointer-types`, `-Werror=int-conversion`,
+  `-Werror=return-type`), runs build checks, host tests, UP/SMP2 in-kernel
+  selftests and the QEMU integration suite.  The LTS row also runs
+  `tests/static/run_static_checks.py`.
+- Newer GCC releases should be added to the matrix; until a row is green the
+  supported upper bound remains the latest validated compiler.  Avoid ad-hoc
+  `-Wno-error=...` overrides in user build commands; fix the underlying
+  diagnostic instead.
+
 ## Requirements
 
-- `gcc` with 32-bit multilib (`-m32`), `make`
+- `gcc` 9 or newer with 32-bit multilib (`-m32`), `make`
 - `nasm`, binutils (`objcopy`, `nm`, `readelf`)
 - `python3`
 - For QEMU tests: `qemu-system-i386` and `mtools` (`mformat`, `mmd`, `mdir`, `mcopy`)

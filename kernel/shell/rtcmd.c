@@ -228,7 +228,7 @@ unsigned long iproute_entry(__CMD_PARA_OBJ* lpCmdObj)
 		}
 		if (0 == strcmp(lpCmdObj->Parameter[1], iproute_subcmd_map[i].subcmd_name))
 		{
-			iproute_subcmd_map[i].CommandHandler(&lpCmdObj->Parameter[1], argc - 1);
+			iproute_subcmd_map[i].CommandHandler((const char**)&lpCmdObj->Parameter[1], argc - 1);
 			break;
 		}
 	}

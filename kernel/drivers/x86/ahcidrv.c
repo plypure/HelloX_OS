@@ -888,7 +888,7 @@ static void __show_ata_disk(__ATA_DISK_OBJECT* pDisk)
 	_hx_printf("  Model number: ");
 	for (i = 0; i < sizeof(pIdentify->ModelNumber); i++)
 	{
-		_hx_printf("%c", pIdentify->SerialNumber[i]);
+		_hx_printf("%c", pIdentify->ModelNumber[i]);
 	}
 	_hx_printf("\r\n");
 

@@ -444,14 +444,14 @@ static void SC_Getsockname(__SYSCALL_PARAM_BLOCK* pspb)
 {
 	int ret = -1;
 	struct sockaddr* local_name = NULL;
-	int name_len = 0;
+	socklen_t name_len = 0;
 
 	if (NULL == (void*)PARAM(1))
 	{
 		goto __TERMINAL;
 	}
 	name_len = sizeof(struct sockaddr);
-	if (name_len != *(int*)PARAM(2))
+	if (name_len != (socklen_t)*(int*)PARAM(2))
 	{
 		goto __TERMINAL;
 	}
@@ -470,7 +470,7 @@ __TERMINAL:
 	if (local_name)
 	{
 		map_to_user((void*)PARAM(1), sizeof(struct sockaddr), __OUT, local_name);
-		*(int*)PARAM(2) = name_len;
+		*(int*)PARAM(2) = (int)name_len;
 	}
 	SYSCALL_RET = ret;
 }
@@ -480,14 +480,14 @@ static void SC_Getpeername(__SYSCALL_PARAM_BLOCK* pspb)
 {
 	int ret = -1;
 	struct sockaddr* peer_name = NULL;
-	int name_len = 0;
+	socklen_t name_len = 0;
 
 	if (NULL == (void*)PARAM(1))
 	{
 		goto __TERMINAL;
 	}
 	name_len = sizeof(struct sockaddr);
-	if (name_len != *(int*)PARAM(2))
+	if (name_len != (socklen_t)*(int*)PARAM(2))
 	{
 		goto __TERMINAL;
 	}
@@ -506,7 +506,7 @@ __TERMINAL:
 	if (peer_name)
 	{
 		map_to_user((void*)PARAM(1), sizeof(struct sockaddr), __OUT, peer_name);
-		*(int*)PARAM(2) = name_len;
+		*(int*)PARAM(2) = (int)name_len;
 	}
 	SYSCALL_RET = ret;
 }

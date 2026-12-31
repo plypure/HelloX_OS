@@ -269,7 +269,7 @@ BOOL WriteFatSector(__FAT32_FS* pFat32Fs,
 BOOL Fat32Init(__FAT32_FS* pFatFs, BYTE* pSector0);
 
 /* Get next cluster given current one. */
-BOOL GetNextCluster(__FAT32_FS* pFat32Fs, uint32_t* pdwCluster);
+BOOL GetNextCluster(__FAT32_FS* pFat32Fs, DWORD* pdwCluster);
 /* Construct a long directory entry. */
 VOID  CombinLongFileName(__FAT32_LONGENTRY** plongEntry, INT nLongEntryNum, CHAR* pFileFullName);
 

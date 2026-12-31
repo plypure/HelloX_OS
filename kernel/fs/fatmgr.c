@@ -543,7 +543,7 @@ static unsigned char* __get_sector_in_cache(__FAT32_FS* pFat32Fs, uint32_t fat_s
  * returned and pdwCluster contains the next one,
  * otherwise FALSE will be returned.
  */
-BOOL GetNextCluster(__FAT32_FS* pFat32Fs, uint32_t* pdwCluster)
+BOOL GetNextCluster(__FAT32_FS* pFat32Fs, DWORD* pdwCluster)
 {
 	uint32_t dwNextCluster = EOC, dwClusSector = 0;
 	uint32_t dwCurrCluster = 0, dwClusOffset = 0;
@@ -974,7 +974,7 @@ BOOL MarkClusterEOC(__FAT32_FS* pFat32Fs, DWORD dwClusterNum)
  */
 BOOL AppendClusterToChain(__FAT32_FS* pFat32Fs, DWORD* pdwCurrCluster)
 {
-	uint32_t dwCurrCluster = 0, dwNextCluster = 0;
+	DWORD dwCurrCluster = 0, dwNextCluster = 0;
 	uint32_t dwSector = 0, dwOffset = 0, dwEndCluster = 0;
 	BOOL bResult = FALSE, bAlloc = FALSE;
 	BYTE* pBuffer = NULL;

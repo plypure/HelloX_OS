@@ -28,7 +28,9 @@
 #include <stdio.h>
 #include <errno.h>
 
+#ifdef CONFIG_DM_USB
 DECLARE_GLOBAL_DATA_PTR;
+#endif
 
 #include "hxadapt.h"
 #include "usb_defs.h"

@@ -24,19 +24,21 @@
 
 INT_HANDLER SetGeneralIntHandler(__GENERAL_INTERRUPT_HANDLER TimerHandler)
 {
+	INT_HANDLER old_handler = NULL;
 #ifdef __GCC__
-	__asm__ (
+	__asm__ __volatile__ (
 	"pushl	%%ebx							\n\t"
 	"pushl	%%ecx							\n\t"
-	"movl 	%0,	%%ebx						\n\t"
-	"movl 	%1,	%%eax						\n\t"
+	"movl 	%1,	%%ebx						\n\t"
+	"movl 	%2,	%%eax						\n\t"
 	"movl (%%ebx),			%%ecx			\n\t"
 	"movl %%eax,			(%%ebx)			\n\t"
 	"movl %%ecx,			%%eax			\n\t"
 	"popl	%%ecx							\n\t"
 	"popl	%%ebx							\n\t"
-	:
-	:"i"(__GENERAL_INT_HANDLER_BASE), "r"(TimerHandler)
+	: "=a"(old_handler)
+	: "i"(__GENERAL_INT_HANDLER_BASE), "r"(TimerHandler)
+	: "ebx", "ecx", "memory"
 	);
 #else
 	__asm{
@@ -46,11 +48,12 @@ INT_HANDLER SetGeneralIntHandler(__GENERAL_INTERRUPT_HANDLER TimerHandler)
 		mov eax,TimerHandler
 		mov ecx,dword ptr [ebx]
 		mov dword ptr [ebx],eax
-		mov eax,ecx
+		mov old_handler,ecx
 		pop ecx
 		pop ebx
 	}
 #endif
+	return old_handler;
 }
 
 #ifndef __GCC__

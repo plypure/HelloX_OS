@@ -258,6 +258,7 @@ static ulong inline get_timer(ulong base)
 //u-boot style string helper,only usb code needs it.
 #ifndef __SIMPLE_STRTOL_DEFINED
 #define __SIMPLE_STRTOL_DEFINED
+#include <string.h>
 static __inline long simple_strtol(const char* s, char** e, int base)
 {
 	return strtol(s, e, base);

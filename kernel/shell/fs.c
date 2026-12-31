@@ -36,7 +36,7 @@ __FS_GLOBAL_DATA FsGlobalData = {0};
 static char Buffer[256] = {0};
 
 /* command handler functions. */
-static DWORD CommandParser(LPCSTR);
+static DWORD CommandParser(LPSTR);
 static DWORD help(__CMD_PARA_OBJ*);
 static DWORD fs_exit(__CMD_PARA_OBJ*);
 static DWORD fslist(__CMD_PARA_OBJ*);
@@ -103,7 +103,7 @@ static DWORD QueryCmdName(LPSTR pMatchBuf,INT nBufLen)
 /* 
  * Processes the input command string. 
  */
-static DWORD CommandParser(LPCSTR lpszCmdLine)
+static DWORD CommandParser(LPSTR lpszCmdLine)
 {
 	DWORD                  dwRetVal = SHELL_CMD_PARSER_INVALID;
 	DWORD                  dwIndex = 0;

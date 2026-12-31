@@ -318,7 +318,7 @@ DWORD FatDeviceRead(__COMMON_OBJECT* lpDrv, __COMMON_OBJECT* lpDev, __DRCB* lpDr
 {
 	__FAT32_FS* pFatFs = NULL;
 	__FAT32_FILE* pFatFile = NULL;
-	uint32_t dwNextClus = 0, dwSector = 0, dwHasRead = 0, dwToRead = 0;
+	DWORD dwNextClus = 0, dwSector = 0, dwHasRead = 0, dwToRead = 0;
 	DWORD dwTotalRead = 0;
 	BYTE* pBuffer = NULL;
 	BYTE* pStartCopy = NULL;

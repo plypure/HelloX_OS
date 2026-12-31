@@ -346,7 +346,7 @@ static DWORD __cdecl Supervisor(LPVOID pData)
 #if __DEBUG_EVENT
 		eventObject->PulseEvent((__COMMON_OBJECT*)eventObject);
 #endif
-		if (OBJECT_WAIT_RESOURCE == globalMailbox->GetMail(pMailbox, &pMsg, 5, NULL))
+		if (OBJECT_WAIT_RESOURCE == globalMailbox->GetMail(pMailbox, (LPVOID*)&pMsg, 5, NULL))
 		{
 			/* Process the message. */
 			times[pMsg->processorID] += pMsg->times;

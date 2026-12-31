@@ -29,6 +29,20 @@ AC_USE_SYSTEM_EXTENSIONS
 # Checks for programs.
 AC_PROG_CXX
 AC_PROG_CC
+
+# Linux/GCC kernel build requires GCC 9 or newer.
+if test "$GCC" = "yes"; then
+  AC_MSG_CHECKING([whether the C compiler is GCC 9 or newer])
+  hx_cc_major=`$CC -dumpversion 2>/dev/null | sed 's/\..*//'`
+  case "$hx_cc_major" in
+    ''|*[!0-9]*) hx_cc_major=0 ;;
+  esac
+  if test "$hx_cc_major" -lt 9; then
+    AC_MSG_ERROR([GCC 9 or newer is required (found '$CC' major version $hx_cc_major)])
+  fi
+  AC_MSG_RESULT([yes ($hx_cc_major)])
+fi
+
 AM_PROG_AS
 AC_PROG_LN_S
 AC_PROG_LIBTOOL
