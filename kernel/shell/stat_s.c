@@ -21,6 +21,18 @@
 /* Kernel thread that to do statistics of system. */
 __KERNEL_THREAD_OBJECT*  lpStatKernelThread = NULL;
 
+/* Wake up the caller waiting for a synchronous statistics command. */
+static void NotifyStatCommandCompletion(const __KERNEL_THREAD_MESSAGE* pMsg)
+{
+	__EVENT* pEvent = NULL;
+
+	if ((NULL != pMsg) && (0 != pMsg->dwParam))
+	{
+		pEvent = (__EVENT*)pMsg->dwParam;
+		pEvent->SetEvent((__COMMON_OBJECT*)pEvent);
+	}
+}
+
 //Print out memory usage information.
 static VOID ShowMemInfo()
 {
@@ -191,16 +203,20 @@ DWORD StatThreadRoutine(LPVOID lpData)
 				break;
 			case STAT_MSG_SHOWSTATINFO:
 				ShowStatInfo();
+				NotifyStatCommandCompletion(&msg);
 				break;
 			case STAT_MSG_SHOWMEMINFO:
 				ShowMemInfo();
+				NotifyStatCommandCompletion(&msg);
 				break;
 			case STAT_MSG_LISTDEV:  //List the device information.
 				ShowDevList();
+				NotifyStatCommandCompletion(&msg);
 				break;
 #if defined(__SYSDIAG_TRACE_STACK)
 			case STAT_MSG_TRACESTACK:
 				ShowStackTrace();
+				NotifyStatCommandCompletion(&msg);
 				break;
 #endif
 			case STAT_MSG_TERMINAL:  //Should exit.

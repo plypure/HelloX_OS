@@ -132,10 +132,12 @@ BOOL __copy_from_user(__VIRTUAL_MEMORY_MANAGER* pVmmMgr, LPVOID pKernelStart, LP
 	__pdr = (unsigned long)pVmmMgr->lpPageIndexMgr->lpPdAddress;
 #ifdef __GCC__
 	{
-		unsigned long old_pdr = __pdr;
+		/* Save current CR3, switch to the target page directory. */
+		unsigned long target_pdr = __pdr;
+		unsigned long old_pdr = 0;
 		__asm__ __volatile__("movl %%cr3, %0" : "=r" (old_pdr) :: "memory");
+		__asm__ __volatile__("movl %0, %%cr3" :: "r" (target_pdr) : "memory");
 		__pdr = old_pdr;
-		__asm__ __volatile__("movl %0, %%cr3" :: "r" (__pdr) : "memory");
 	}
 #else
 	__asm {
@@ -181,10 +183,12 @@ BOOL __copy_to_user(__VIRTUAL_MEMORY_MANAGER* pVmmMgr, LPVOID pKernelStart, LPVO
 	__pdr = (unsigned long)pVmmMgr->lpPageIndexMgr->lpPdAddress;
 #ifdef __GCC__
 	{
-		unsigned long old_pdr = __pdr;
+		/* Save current CR3, switch to the target page directory. */
+		unsigned long target_pdr = __pdr;
+		unsigned long old_pdr = 0;
 		__asm__ __volatile__("movl %%cr3, %0" : "=r" (old_pdr) :: "memory");
+		__asm__ __volatile__("movl %0, %%cr3" :: "r" (target_pdr) : "memory");
 		__pdr = old_pdr;
-		__asm__ __volatile__("movl %0, %%cr3" :: "r" (__pdr) : "memory");
 	}
 #else
 	__asm {
@@ -754,6 +758,7 @@ __asm__(
 	"	movl	%esp, %ebp				\n"	/* Establish the stack frame. */
 	"	popl	16(%ebp)				\n"	/* Save return address(EIP) into _t_eip. */
 	"	pushf							\n"	/* Save flags register. */
+	"	xorl	%eax, %eax				\n"
 	"	movw	%cs, %ax				\n"
 	"	pushl	%eax					\n"	/* Save CS. */
 	"	pushl	16(%ebp)				\n"	/* Store return address into stack. */
@@ -1249,7 +1254,13 @@ __ReadCMOSData(BYTE* pData, BYTE nPort)
 			retn
 	}
 #else
-	/* Reserve for other compilers. */
+	/* Read the requested CMOS register. Keep NMI masked while
+	 * accessing the RTC index/data ports. */
+	__outb((UCHAR)(0x80 | (nPort & 0x7F)), 0x70);
+	if (pData)
+	{
+		*pData = __inb(0x71);
+	}
 #endif
 }
 

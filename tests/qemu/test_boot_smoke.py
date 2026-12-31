@@ -7,6 +7,7 @@ Exercises:
   * keyboard input -> shell -> help/version commands
   * FAT32 mount and syslog write to C:\\SYSLOG on the boot volume
 """
+import re
 import shutil
 import sys
 import time
@@ -122,6 +123,39 @@ def main():
         if "HelloX [Version" not in ver_text:
             raise HarnessError(f"version output missing version line\n{ver_text}")
         print("[qemu] Keyboard + shell version OK")
+
+        # RTC/CMOS date and time must be valid (GCC CMOS reader path).
+        qemu.run_command("cls", prompt="[hellox-cli]", timeout=3.0)
+        time_text = qemu.run_command("time", prompt="[hellox-cli]", timeout=5.0)
+        dm = re.search(r"Current Date:\s*(\d{4})-(\d{1,2})-(\d{1,2})", time_text)
+        tm = re.search(r"Current Time:\s*(\d{1,2}):(\d{1,2}):(\d{1,2})", time_text)
+        if not dm or not tm:
+            raise HarnessError(f"time output missing fields\n{time_text}")
+        year, month, day = map(int, dm.groups())
+        hour, minute, second = map(int, tm.groups())
+        if not (2000 <= year <= 2099 and 1 <= month <= 12 and
+                1 <= day <= 31 and 0 <= hour <= 23 and
+                0 <= minute <= 59 and 0 <= second <= 59):
+            raise HarnessError(f"time output out of range\n{time_text}")
+        print(f"[qemu] time command OK ({year}-{month}-{day} "
+              f"{hour}:{minute}:{second})")
+
+        # sysdiag must be re-enterable and cpuload output must be synchronous
+        # with the sysdiag prompt.
+        qemu.run_command("sysdiag", prompt="[sysdiag_view]", timeout=8.0)
+        cpu_text = qemu.run_command("cpuload", prompt="[sysdiag_view]",
+                                    timeout=8.0)
+        if "Thread Name" not in cpu_text:
+            raise HarnessError(f"cpuload output missing table\n{cpu_text}")
+        pci_text = qemu.run_command("pcilist", prompt="[sysdiag_view]",
+                                    timeout=8.0)
+        if "Vendor ID" not in pci_text:
+            raise HarnessError(f"pcilist output unexpected\n{pci_text}")
+        qemu.run_command("exit", prompt="[hellox-cli]", timeout=8.0)
+        qemu.run_command("sysdiag", prompt="[sysdiag_view]", timeout=8.0)
+        qemu.run_command("help", prompt="[sysdiag_view]", timeout=8.0)
+        qemu.run_command("exit", prompt="[hellox-cli]", timeout=8.0)
+        print("[qemu] sysdiag repeated entry + cpuload/pcilist OK")
 
         # No fatal output anywhere during the session.
         session = "\n".join(qemu.history)

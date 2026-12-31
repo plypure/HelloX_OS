@@ -18,6 +18,7 @@ TESTS=(
     test_boot_smoke.py
     test_newldr_boot.py
     test_fat32_storage.py
+    test_loadapp_userprocess.py
     test_no_disk_boot.py
     test_usb_device.py
     test_network_stack.py

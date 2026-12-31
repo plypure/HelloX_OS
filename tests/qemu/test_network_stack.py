@@ -2,9 +2,10 @@
 """QEMU network scenario test for the GCC kernel (e1000 + lwIP + SSH shell).
 
 Boots through FAT32/newldr with an explicit QEMU e1000 NIC and user-mode
-network backend, verifies the e1000 driver registers g1000_if_0, configures
-a static IPv4 address via the network shell application, exercises the ping
-command, and checks that the SSH shell command is present in the build.
+network backend, verifies the e1000 driver registers g1000_if_0 with the
+configured MAC, acquires a DHCP lease, configures a static IPv4 address via
+the network shell application, exercises loopback and gateway ping, and
+checks that the SSH shell command is present in the build.
 """
 import shutil
 import sys
@@ -94,6 +95,32 @@ def main():
         if "g1000_if_0" not in showgif or "up" not in showgif:
             raise HarnessError(f"showgif output unexpected\n{showgif}")
 
+        # The driver must acquire a DHCP lease automatically after link-up.
+        dhcp_text = ""
+        deadline = time.monotonic() + 12.0
+        while time.monotonic() < deadline:
+            dhcp_text = qemu.run_command(
+                "showgif 1", prompt="[network_view]", timeout=5.0)
+            if "ip addr/mask: 10.0.2.15/255.255.255.0" in dhcp_text:
+                break
+            time.sleep(0.5)
+        else:
+            raise HarnessError(
+                f"gif1 did not acquire DHCP address\n{dhcp_text}")
+        for token in ("hard addr: [52-54-00-12-34-56]",
+                      "ip addr/mask: 10.0.2.15/255.255.255.0",
+                      "gateway: 10.0.2.2"):
+            if token not in dhcp_text:
+                raise HarnessError(f"showgif 1 missing {token!r}\n{dhcp_text}")
+        print("[qemu/network] e1000 MAC + DHCP lease OK")
+
+        loop_text = qemu.run_command(
+            "ping /c 1 127.0.0.1", prompt="[network_view]", timeout=15.0)
+        if ("Reply from 127.0.0.1" not in loop_text or
+                "received = 1" not in loop_text):
+            raise HarnessError(f"loopback ping failed\n{loop_text}")
+        print("[qemu/network] loopback ping OK")
+
         set_text = qemu.run_command(
             "setgif 1 /a 10.0.2.15 /m 255.255.255.0 /g 10.0.2.2",
             prompt="[network_view]", timeout=5.0)
@@ -107,11 +134,12 @@ def main():
 
         ping_text = qemu.run_command(
             "ping /c 1 10.0.2.2", prompt="[network_view]", timeout=15.0)
-        if "ping statistics:" not in ping_text:
-            raise HarnessError(f"ping command did not complete\n{ping_text}")
+        if ("Reply from 10.0.2.2" not in ping_text or
+                "received = 1" not in ping_text):
+            raise HarnessError(f"gateway ping failed\n{ping_text}")
 
         qemu.run_command("exit", prompt="[hellox-cli]", timeout=5.0)
-        print("[qemu/network] e1000 static IPv4 + ping path OK")
+        print("[qemu/network] e1000 static IPv4 + gateway ping path OK")
 
         session = "\n".join(qemu.history)
         for token in FORBIDDEN:

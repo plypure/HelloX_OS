@@ -117,6 +117,22 @@ def main():
         print("[qemu/storage] fs copy/del OK")
 
         qemu.run_command("exit", prompt="[hellox-cli]", timeout=5.0)
+
+        # fdisk reads the raw AHCI disk object's MBR; this used to hang in
+        # the interrupt-mode disk path. Verify disklist/use/partlist complete.
+        qemu.run_command("fdisk", prompt="[fdisk_view]", timeout=5.0)
+        disklist = qemu.run_command("disklist", prompt="[fdisk_view]",
+                                    timeout=5.0)
+        if "ATADISK" not in disklist:
+            raise HarnessError(f"fdisk disklist missing AHCI disk\n{disklist}")
+        qemu.run_command("use", prompt="[fdisk_view]", timeout=5.0)
+        partlist = qemu.run_command("partlist", prompt="[fdisk_view]",
+                                    timeout=5.0)
+        if "2048" not in partlist or "131072" not in partlist:
+            raise HarnessError(f"fdisk partlist unexpected\n{partlist}")
+        qemu.run_command("exit", prompt="[hellox-cli]", timeout=5.0)
+        print("[qemu/storage] fdisk disklist/use/partlist OK")
+
         qemu.close()
         qemu = None
     finally:

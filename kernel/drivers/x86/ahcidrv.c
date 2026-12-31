@@ -454,12 +454,14 @@ static unsigned long __device_xfer(__COMMON_OBJECT* lpDrv,
 		__LEAVE_CRITICAL_SECTION_SMP(pHardDisk->spinlock, dwFlags);
 	}
 
-	/* Issue xfer command to device. */
+	/* Issue xfer command to device in polling mode. Interrupt-mode
+	 * completion is not reliable for the AHCI driver yet, while the
+	 * polling path is already used by identify and partition reads. */
 	if (bInput)
 	{
 		/* for read operation. */
 		if (!pPort->port_device_read(pPort, dwStart, 0, dwResult,
-			(uint8_t*)xfer_buffer, lpDrcb))
+			(uint8_t*)xfer_buffer, NULL))
 		{
 			dwResult = 0;
 			goto __TERMINAL;
@@ -470,7 +472,7 @@ static unsigned long __device_xfer(__COMMON_OBJECT* lpDrv,
 	else {
 		/* For write operation. */
 		if (!pPort->port_device_write(pPort, dwStart, 0, dwResult,
-			(uint8_t*)xfer_buffer, lpDrcb))
+			(uint8_t*)xfer_buffer, NULL))
 		{
 			dwResult = 0;
 			goto __TERMINAL;
@@ -725,9 +727,10 @@ static DWORD __CtrlSectorRead_Disk(__COMMON_OBJECT* lpDrv,
 	}
 	__LEAVE_CRITICAL_SECTION_SMP(IOManager.spin_lock, dwFlags);
 
-	/* Issue reading sector request. */
+	/* Issue reading sector request in polling mode, matching the
+	 * partition read/write path (interrupt completion can hang). */
 	if (!pPort->port_device_read(pPort, dwStartSector, 0, 
-		dwSectorNum, lpDrcb->lpOutputBuffer, lpDrcb))
+		dwSectorNum, lpDrcb->lpOutputBuffer, NULL))
 	{
 		return 0;
 	}
@@ -782,10 +785,10 @@ static DWORD __CtrlSectorWrite_Disk(__COMMON_OBJECT* lpDrv,
 	}
 	__LEAVE_CRITICAL_SECTION_SMP(IOManager.spin_lock, dwFlags);
 
-	/* Now carry out the writting request. */
+	/* Now carry out the writting request in polling mode. */
 	bResult = pPort->port_device_write(pPort, psii->dwStartSector, 0, dwSectorNum, 
 		/* SII contains data buffer instead of drcb. */
-		psii->lpBuffer, lpDrcb);
+		psii->lpBuffer, NULL);
 	if (!bResult)
 	{
 		return 0;

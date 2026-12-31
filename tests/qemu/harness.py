@@ -458,7 +458,7 @@ class QemuMachine:
         special = {
             ".": "dot", "/": "slash", "-": "minus", "\\": "backslash",
             ":": "shift-semicolon", ";": "semicolon", ",": "comma",
-            "_": "shift-minus", "=": "equal",
+            "_": "shift-minus", "=": "equal", "&": "shift-7",
         }
         if ch in special:
             return special[ch]

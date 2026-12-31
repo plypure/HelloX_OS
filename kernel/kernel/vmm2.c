@@ -748,6 +748,8 @@ static BOOL __UserMemoryCopy(__COMMON_OBJECT* pThis,
 		{
 			__copy_to_user(pVmmMgr, pKernelStart, pUserStart, PAGE_SIZE);
 		}
+		pKernelStart = (char*)pKernelStart + PAGE_SIZE;
+		pUserStart = (char*)pUserStart + PAGE_SIZE;
 		remaind -= PAGE_SIZE;
 	}
 	/* Copy the rest if any. */

@@ -132,14 +132,15 @@ ping_send(int s, ip_addr_t *addr,int size)
 
   mem_free(iecho);
 
-  return (err ? ERR_OK : ERR_VAL);
+  /* lwip_sendto returns the sent length on success, -1 on failure. */
+  return (err >= 0) ? ERR_OK : ERR_VAL;
 }
 
 static void ping_recv(int s)
 {
   char*     buf            = NULL;
-  int       fromlen, len;
-  struct    sockaddr_in from;
+  struct    sockaddr_in from = {0};
+  int       fromlen = sizeof(from), len;
   struct    ip_hdr *iphdr;
   struct    icmp_echo_hdr *iecho;
   int       ms;

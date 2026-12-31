@@ -571,15 +571,46 @@ _END:
 #endif
 }
 
+/*
+ * Send a statistics/display command to the CPU STAT thread and wait
+ * until it completes printing, so its output can not interleave with
+ * the sysdiag shell prompt or the next command input.
+ */
+static DWORD SendStatCommandAndWait(WORD wCommand)
+{
+	__KERNEL_THREAD_MESSAGE msg;
+	HANDLE hEvent = NULL;
+	DWORD dwWaitResult = OBJECT_WAIT_FAILED;
+
+	if (NULL == lpStatKernelThread)
+	{
+		return SHELL_CMD_PARSER_FAILED;
+	}
+	hEvent = CreateEvent(FALSE);
+	if (NULL == hEvent)
+	{
+		return SHELL_CMD_PARSER_FAILED;
+	}
+	msg.wCommand = wCommand;
+	msg.wParam = 0;
+	msg.dwParam = (DWORD)hEvent;
+	KernelThreadManager.SendMessage((__COMMON_OBJECT*)lpStatKernelThread,
+		&msg);
+	dwWaitResult = WaitForThisObjectEx(hEvent, 5000, NULL);
+	if (OBJECT_WAIT_RESOURCE == dwWaitResult)
+	{
+		DestroyEvent(hEvent);
+		return SHELL_CMD_PARSER_SUCCESS;
+	}
+	/* Do not destroy the event if the stat thread may still use it. */
+	_hx_printf("  [sysdiag] statistics thread timeout.\r\n");
+	return SHELL_CMD_PARSER_FAILED;
+}
+
 /* Show out all thread/process in system. */
 static DWORD cpuload(__CMD_PARA_OBJ* pcpo)
 {
-	__KERNEL_THREAD_MESSAGE msg;
-
-	msg.wCommand = STAT_MSG_SHOWSTATINFO;
-	KernelThreadManager.SendMessage((__COMMON_OBJECT*)lpStatKernelThread,
-		&msg);
-	return SHELL_CMD_PARSER_SUCCESS;
+	return SendStatCommandAndWait(STAT_MSG_SHOWSTATINFO);
 }
 
 /* Show out all virtual area in kernel space. */
@@ -636,22 +667,12 @@ return SHELL_CMD_PARSER_SUCCESS;
 
 static DWORD showstk(__CMD_PARA_OBJ* pcpo)
 {
-	__KERNEL_THREAD_MESSAGE msg;
-
-	msg.wCommand = STAT_MSG_TRACESTACK;
-	KernelThreadManager.SendMessage((__COMMON_OBJECT*)lpStatKernelThread,
-		&msg);
-	return SHELL_CMD_PARSER_SUCCESS;
+	return SendStatCommandAndWait(STAT_MSG_TRACESTACK);
 }
 
 static DWORD devlist(__CMD_PARA_OBJ* pcpo)
 {
-	__KERNEL_THREAD_MESSAGE msg;
-
-	msg.wCommand = STAT_MSG_LISTDEV;
-	KernelThreadManager.SendMessage((__COMMON_OBJECT*)lpStatKernelThread,
-		&msg);
-	return SHELL_CMD_PARSER_SUCCESS;
+	return SendStatCommandAndWait(STAT_MSG_LISTDEV);
 }
 
 /* Show kernel object information. */

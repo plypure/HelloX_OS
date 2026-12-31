@@ -164,14 +164,29 @@ static void __get_mac_addr(i825xx_device_t* priv, char* mac_address)
 /* Get MAC address from RA(receiving address register). */
 static void _get_mac_addr(i825xx_device_t* priv, char* mac_address)
 {
-	uint8_t * mem_base_mac_8 = (uint8_t *)((uint8_t*)priv->mmio_address + 0x5400);
-	uint32_t * mem_base_mac_32 = (uint32_t *)((uint8_t*)priv->mmio_address + 0x5400);
-	if (mem_base_mac_32[0] != 0)
+	uint32_t ral = 0;
+	uint32_t rah = 0;
+
+	/*
+	 * E1000 MMIO registers are 32 bits wide; byte accesses return
+	 * the low byte repeatedly instead of consecutive MAC bytes.
+	 * Read RAL/RAH as 32-bit registers and decode the six bytes.
+	 */
+	ral = mmio_read32(i825xx_REG_RAL);
+	rah = mmio_read32(i825xx_REG_RAH);
+	if ((0 != ral) || (0 != (rah & 0xFFFF)))
 	{
-		for (int i = 0; i < 6; i++)
-		{
-			mac_address[i] = mem_base_mac_8[i];
-		}
+		mac_address[0] = (char)(ral & 0xFF);
+		mac_address[1] = (char)((ral >> 8) & 0xFF);
+		mac_address[2] = (char)((ral >> 16) & 0xFF);
+		mac_address[3] = (char)((ral >> 24) & 0xFF);
+		mac_address[4] = (char)(rah & 0xFF);
+		mac_address[5] = (char)((rah >> 8) & 0xFF);
+	}
+	else
+	{
+		/* Fall back to EEPROM if the RA registers are empty. */
+		__get_mac_addr(priv, mac_address);
 	}
 }
 
@@ -265,14 +280,14 @@ int net_i825xx_rx_init(i825xx_device_t* priv)
 	case E1000_IGB:
 		/* setup head and tail pointers */
 		mmio_write32(i825xx_REG_RDH, 0);
-		mmio_write32(i825xx_REG_RDT, NUM_RX_DESCRIPTORS);
+		mmio_write32(i825xx_REG_RDT, NUM_RX_DESCRIPTORS - 1);
 		priv->rx_tail = 0;
 		break;
 
 	case E1000_82574:
 		/* setup head and tail pointers */
 		mmio_write32(i825xx_REG_RDH, 0);
-		mmio_write32(i825xx_REG_RDT, NUM_RX_DESCRIPTORS);
+		mmio_write32(i825xx_REG_RDT, NUM_RX_DESCRIPTORS - 1);
 		priv->rx_tail = 0;
 		break;
 
@@ -287,7 +302,7 @@ int net_i825xx_rx_init(i825xx_device_t* priv)
 	default:
 		/* setup head and tail pointers */
 		mmio_write32(i825xx_REG_RDH, 0);
-		mmio_write32(i825xx_REG_RDT, NUM_RX_DESCRIPTORS);
+		mmio_write32(i825xx_REG_RDT, NUM_RX_DESCRIPTORS - 1);
 		priv->rx_tail = 0;
 		break;
 	}
@@ -314,11 +329,11 @@ int net_i825xx_tx_init(i825xx_device_t *priv)
 	{
 	case E1000_IGB:
 		mmio_write32(i825xx_REG_TDH, 0);
-		mmio_write32(i825xx_REG_TDT, NUM_TX_DESCRIPTORS);
+		mmio_write32(i825xx_REG_TDT, 0);
 		break;
 	case E1000_82574:
 		mmio_write32(i825xx_REG_TDH, 0);
-		mmio_write32(i825xx_REG_TDT, NUM_TX_DESCRIPTORS);
+		mmio_write32(i825xx_REG_TDT, 0);
 		break;
 	case E1000_E1000E:
 		/* Use 0 as tdt, advised by AI. */
@@ -327,7 +342,7 @@ int net_i825xx_tx_init(i825xx_device_t *priv)
 		break;
 	default:
 		mmio_write32(i825xx_REG_TDH, 0);
-		mmio_write32(i825xx_REG_TDT, NUM_TX_DESCRIPTORS);
+		mmio_write32(i825xx_REG_TDT, 0);
 		break;
 	}
 
@@ -396,8 +411,11 @@ int net_i825xx_tx_init(i825xx_device_t *priv)
 		break;
 	case E1000_E1000E:
 	default:
-		mmio_write32(i825xx_REG_TCTL, (TCTL_EN | TCTL_PSP));
-		mmio_write32(i825xx_REG_TCTL, 0b0110000000000111111000011111010);
+		/* Use standard collision threshold/distance and TIPG values. */
+		mmio_write32(i825xx_REG_TCTL,
+			(TCTL_EN | TCTL_PSP |
+			(0x0F << TCTL_CT_SHIFT) |
+			(0x40 << TCTL_COLD_SHIFT)));
 		mmio_write32(i825xx_REG_TIPG, 0x0060200A);
 		break;
 	}
@@ -744,12 +762,16 @@ static void net_i825xx_rx_poll(i825xx_device_t* priv)
 			__process_rx_pkt(priv->pGenif, pkt, pktlen);
 		}
 
-		// update RX counts and the tail pointer
+		/*
+		 * Free the descriptor we just processed by returning it
+		 * to the hardware, then advance the software index. RDT
+		 * must point to the last descriptor available to hardware,
+		 * not to the next one to check.
+		 */
 		priv->rx_desc[priv->rx_tail]->status = (uint16_t)(0);
-		priv->rx_tail = (priv->rx_tail + 1) % NUM_RX_DESCRIPTORS;
-
-		// write the tail to the device
+		__WRITE_BARRIER();
 		mmio_write32(i825xx_REG_RDT, priv->rx_tail);
+		priv->rx_tail = (priv->rx_tail + 1) % NUM_RX_DESCRIPTORS;
 	}
 }
 
